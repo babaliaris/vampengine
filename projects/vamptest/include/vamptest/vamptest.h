@@ -16,6 +16,9 @@
  */
 
 
+#define VAMPTEST_UNUSED(x) ((void)(x))
+
+
 #if defined(__GNUC__)
   #define VAMPTEST_FORMAT_GUARD(fmt_pos, args_pos)\
     __attribute__((format(printf, fmt_pos, args_pos)))
