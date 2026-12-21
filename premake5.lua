@@ -60,7 +60,8 @@ workspace "VampEngineWorkspace"
     editandcontinue "Off"
   filter {} -- Clear all filters.
 
+  include "projects/vamptest/vamptest.lua"
   include "projects/vampengine/vampengine.lua"
   include "projects/sandbox/sandbox.lua"
-  include "projects/vamptest/vamptest.lua"
+  include "projects/unittests/unittests.lua"
 

@@ -1,14 +1,12 @@
-project "Vamptest"
-  targetname "vamptest"
-  kind "ConsoleApp"
+project "VampTest"
+  kind "StaticLib"
   VampCommonProjectConfig()
 
   files {
-    "src/**.h", "src/**.c"
+    "include/vamptest/**.h", "src/**.c"
   }
 
   includedirs {
-    "%{wks.location}/projects/vampengine/include/"
+    "include/"
   }
 
-  links "VampEngine"
