@@ -1,0 +1,11 @@
+# Files
+*.ninja_deps
+*.ninja_log
+*.ninja
+compile_commands.json
+
+Makefile
+
+# Directories
+build/
+obj/

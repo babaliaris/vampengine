@@ -1,0 +1,11 @@
+{
+  "diagnostics.globals": [
+    "workspace", "platforms", "configurations", "filter",
+    "defines", "symbols", "optimize", "objdir", "targetdir",
+    "project", "language", "cppdialect", "cdialect", "kind",
+    "targetname", "startproject", "files", "include", "includedirs",
+    "dependson", "links", "defaultplatform", "defaultconfiguration",
+    "sanitize", "omitframepointer", "pic", "visibility", "inlinesvisibility",
+    "warnings", "fatalwarnings", "exceptionhandling"
+  ]
+}
