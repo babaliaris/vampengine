@@ -6,6 +6,7 @@
     "targetname", "startproject", "files", "include", "includedirs",
     "dependson", "links", "defaultplatform", "defaultconfiguration",
     "sanitize", "omitframepointer", "pic", "visibility", "inlinesvisibility",
-    "warnings", "fatalwarnings", "exceptionhandling"
+    "warnings", "fatalwarnings", "exceptionhandling", "buildoptions",
+    "incrementallink", "editandcontinue", "system", "architecture"
   ]
 }

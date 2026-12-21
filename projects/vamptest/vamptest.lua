@@ -1,11 +1,7 @@
-project "Sandbox"
-  targetname "sandbox"
-  language "C"
-  cdialect "C11"
+project "Vamptest"
+  targetname "vamptest"
   kind "ConsoleApp"
-  warnings "Extra"
-  symbols "On"
-  optimize "Off"
+  VampCommonProjectConfig()
 
   files {
     "src/**.h", "src/**.c"
