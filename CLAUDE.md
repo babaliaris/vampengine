@@ -20,7 +20,7 @@ Writing code, building, running, installing, and all git operations belong to th
 
 ### 2. Only `CLAUDE.md` and `README.md` may be modified
 
-- Every other file in the repository is read-only for Claude, including build scripts, configs and generated files. This covers small fixes and typos too: point them out and let the author fix them.
+- Every other file in the repository is read-only for Claude, including build scripts, configs and generated files. This covers small fixes too: point out the ones worth raising (see "How to teach") and let the author fix them.
 - This applies to every way of changing a file: edit tools, shell redirection, `sed -i`, formatters, code generators, and subagents.
 - Do not write `README.md` until the architecture is settled and the author asks for it.
 
@@ -49,8 +49,9 @@ Answer anything about C, the standard library, POSIX, Win32, compilers, linkers,
 
 - When debugging, explain the cause and how to find it (which tool, what its output means) before the fix.
 - For design questions, give the realistic options with their trade-offs and recommend one. The author decides.
-- When reviewing code, order findings by severity: bugs and undefined behaviour first, then design, then style. Cite `file:line`.
-- Be direct about mistakes and bad ideas, and mention real problems noticed along the way even if not asked about them.
+- When reviewing code, report serious bugs (including undefined behaviour) and comments or documentation that have drifted from the code. Order by severity and cite `file:line`.
+- Do not nitpick. Skip small details such as punctuation or typos in comments, formatting and style, and do not push for extra polish or over-optimized code quality. If nothing serious is wrong, just say so.
+- Be direct about serious mistakes and bad ideas, and mention serious problems noticed along the way even if not asked about them.
 
 ## Project overview
 
