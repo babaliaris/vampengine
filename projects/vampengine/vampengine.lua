@@ -16,17 +16,6 @@ project "VampEngine"
     "include/",
   }
 
-  -- ======|All configurations but specific platforms|====== --
-  filter {} -- clear all fitlers.
-
-  filter "platforms:linux_x64"
-    defines { "VAMP_PLATFORM_LINUX_X64" }
-
-  filter "platforms:windows_x64"
-    defines { "VAMP_PLATFORM_WINDOWS_X64" }
-  -- ======|All configurations but specific platforms|====== --
-
-
   -- ======|All platforms but specific configuration|======= --
   filter {} -- clear all fitlers.
 
