@@ -61,7 +61,8 @@ VampEngine is an engine written in C11, built as a shared library, targeting Lin
 | --- | --- | --- |
 | `projects/vampengine` | Shared library | The engine. Public headers in `include/vampengine/`, sources in `src/` |
 | `projects/sandbox` | Console app | Application linked against the engine |
-| `projects/vamptest` | Console app | Tests; no test framework chosen yet |
+| `projects/vamptest` | Static library | The author's own test framework. Public API in `include/vamptest/vamptest.h` |
+| `projects/unittests` | Console app | The tests, linked against VampTest and VampEngine |
 
 ### Build system
 
