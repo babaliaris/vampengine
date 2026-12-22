@@ -8,9 +8,10 @@
 #include <string.h>
 #include <time.h>
 
-// Helper struct for the functionality of keeping track
-// the last line logged. Last logged line is not stored
-// here but in g_vamp_logger_last_line instead.
+// A log line being built. Each log appends its parts here with
+// lineAppend(), then lineOutput() prints it in one write, or, in testing
+// mode, copies it to g_vamp_logger_last_line. Lives on the stack of
+// each log call, so building a line never touches shared state.
 typedef struct VampLoggerLine
 {
   char m_data[VAMP_LOGGER_LINE_MAX];
@@ -21,28 +22,44 @@ typedef struct VampLoggerLine
 static const char * levelEnumToStr(VampLoggerLevel p_level);
 static const char * levelEnumToColor(VampLoggerLevel p_level);
 static void currentTime(struct tm *p_time);
-static void getTagsStr(VampTagType p_tags, char * const p_buffer, size_t p_size);VAMP_VARIADIC_GUARD(2, 3)
+static void getTagsStr(VampTagType p_tags, char * const p_buffer, size_t p_size);
+
+VAMP_VARIADIC_GUARD(2, 3)
 static void lineAppend(VampLoggerLine *p_line, const char *p_format, ...);
+
 static void lineAppendV(VampLoggerLine *p_line, const char *p_format, va_list p_args);
 static void lineOutput(VampLoggerLine *p_line);
 static const char *color(const char *p_code);
 
 // Tag names, indexed by bit position. Bits without a name stay NULL.
+// NOTE: REMEMBER TO UPDATE THIS ALONG WITH THE DEFINITIONS IN THE HEADER FILE
+// THEY MUST BE IN THE SAME ORDER.
 static const char *g_tag_names[VAMP_LOGGER_TAG_MAX] =
 {
   [0] = "GENERAL", [1] = "MEMORY", [2] = "EVENTS", [3] = "RENDERER"
 };
 
 static char g_vamp_logger_init_flag = 0;
+
+// The state before vampLoggerInit and after vampLoggerShutdown.
+// NOTE: DO NOT FORGET TO UPDATE BOTH TO MIRROR EACH OTHER WHEN MAKING CHANGES
+// OR ADDING NEW MEMBERS. Also update vampLoggerInit(), VampLoggerCfg
+// and vampLoggerCfgInit() if needed to pass new configurations.
+static const VampLogger g_vamp_logger_defaults =
+{
+  .m_level = VAMP_LOGGER_LEVEL_TRACE,
+  .m_enabled_tags = VAMP_LOGGER_TAG_ALL,
+  .m_testing = 0,
+};
 static VampLogger g_vamp_logger_instance =
 {
   .m_level = VAMP_LOGGER_LEVEL_TRACE,
   .m_enabled_tags = VAMP_LOGGER_TAG_ALL,
+  .m_testing = 0
 };
 
 // The last line logged in testing mode.
 static char g_vamp_logger_last_line[VAMP_LOGGER_LINE_MAX];
-
 
 int32_t vampLoggerInit(VampLoggerCfg *p_cfg)
 {
@@ -78,6 +95,13 @@ int32_t vampLoggerInit(VampLoggerCfg *p_cfg)
 
 
   return VAMP_STATUS_SUCCESS;
+}
+
+void vampLoggerShutdown(void)
+{
+  g_vamp_logger_instance = g_vamp_logger_defaults;
+  g_vamp_logger_last_line[0] = '\0';
+  g_vamp_logger_init_flag = 0;
 }
 
 

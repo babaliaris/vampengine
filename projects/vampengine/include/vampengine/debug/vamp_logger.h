@@ -97,6 +97,16 @@ VAMP_API VAMP_RETURN_GUARD
 int32_t vampLoggerInit(VampLoggerCfg *p_cfg);
 
 /**
+ * @brief Shuts the logger down and resets it to its state before vampLoggerInit.
+ *
+ * Turns testing mode off and clears the last line. Logging still works
+ * afterwards with the defaults, but the other functions return
+ * VAMP_STATUS_NOT_INITIALIZED until vampLoggerInit is called again.
+ * Safe to call more than once, or without vampLoggerInit.
+ */
+VAMP_API void vampLoggerShutdown(void);
+
+/**
  * @brief Set the level of the logger.
  *
  * @param[in] p_level The level to set to.
