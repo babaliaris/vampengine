@@ -178,3 +178,12 @@ void vamptestAssertNode(
     va_end(args);
   }
 }
+
+
+bool vamptestNodeFailed(const VamptestNode * const p_node)
+{
+  // Without a node, stop the caller rather than let it go on.
+  if ( !p_node ) return true;
+
+  return p_node->m_status == VAMPTEST_TEST_FAILED;
+}

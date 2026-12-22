@@ -189,6 +189,18 @@ void vamptestAssertNode(
 
 
 /**
+ * @brief Whether an assertion in the test has failed so far.
+ *
+ * The user should NOT call it, VAMPTEST_HELPER_CALL does.
+ *
+ * @param[in] p_node The test node instance.
+ *
+ * @returns true if the test has failed, or if p_node is NULL.
+ */
+bool vamptestNodeFailed(const VamptestNode * const p_node);
+
+
+/**
  * @brief The application entry point.
  *
  * The user must #define VAMPTEST_ENTRY at exactly ONE source file
@@ -298,5 +310,51 @@ extern VamptestApp *vamp_global_app_instance_;
       );\
       return;\
     }\
+  } while (0)
+
+
+
+/**
+ * @brief Defines a helper function that can use VAMPTEST_ASSERT.
+ *
+ * The helper is static void: it is private to its .c file, so other test
+ * files can use the same name, and it returns results only through its
+ * parameters. Write the helper's own parameters after its name. The macro
+ * adds the hidden test node parameter that VAMPTEST_ASSERT needs:
+ *
+ *   VAMPTEST_HELPER_FUNC(checkSum, int p_a, int p_b, int p_sum)
+ *   {
+ *     VAMPTEST_ASSERT(p_a + p_b == p_sum);
+ *   }
+ *
+ * Call it only with VAMPTEST_HELPER_CALL. A helper that is never called
+ * gives an unused-function warning.
+ *
+ * @param[in] func_name The helper's name.
+ * @param[in] ... The helper's parameters. At least one is required (C11).
+ */
+#define VAMPTEST_HELPER_FUNC(func_name, ...)\
+  static void func_name(VamptestNode *vamp_private_test_node_, __VA_ARGS__)
+
+/**
+ * @brief Calls a helper defined with VAMPTEST_HELPER_FUNC.
+ *
+ * Use it in a test body or in another helper. If an assertion inside the
+ * helper fails, the caller returns too, so the test stops exactly as if
+ * the assertion had been written in the test itself:
+ *
+ *   VAMPTEST_HELPER_CALL(checkSum, 2, 3, 5);
+ *
+ * A failure is reported at the line of the assertion inside the helper,
+ * not at the line of this call.
+ *
+ * @param[in] func_name The helper's name.
+ * @param[in] ... The arguments for the helper's parameters.
+ */
+#define VAMPTEST_HELPER_CALL(func_name, ...)\
+  do\
+  {\
+    func_name(vamp_private_test_node_, __VA_ARGS__);\
+    if ( vamptestNodeFailed(vamp_private_test_node_) ) return;\
   } while (0)
 
