@@ -100,6 +100,7 @@ The `VAMP_CONFIG_*` defines are set in `premake5.lua` for every project in the w
 
 Snippets and solutions should follow these:
 
+- Lines are at most 60 characters long, including indentation, in every snippet and solution; break long calls, conditions and strings over several lines.
 - Two-space indentation, `#pragma once`, `int main(void)`; empty parameter lists are written `(void)` (`strict-prototypes` is fatal).
 - `vamp_` prefix for files, `VAMP_` prefix for macros. Struct fields added by macros end in an underscore (`vamp_struct_type_`).
 - Public headers are included as `<vampengine/...>` or `"vampengine/..."`, relative to `projects/vampengine/include/`.
