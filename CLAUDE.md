@@ -94,7 +94,7 @@ Output goes to `build/<config>_<platform>/`, e.g. `build/memory_linux_x64/sandbo
 | `Profiling` | yes | yes | `VAMP_CONFIG_PROFILING` | Measuring performance |
 | `Release` | no | yes | `VAMP_CONFIG_RELEASE` | Also defines `NDEBUG` |
 
-The `VAMP_CONFIG_*` defines are set only for the VampEngine project, not for the projects that use it, so public headers must not depend on them. OS, architecture and compiler are detected in `vamp_api.h` from predefined compiler macros, not injected by premake.
+The `VAMP_CONFIG_*` defines are set in `premake5.lua` for every project in the workspace. Public headers that use them must handle the case where none is defined (a client building without premake); `vamp_logger.h` stops with an `#error`. OS, architecture and compiler are detected in `vamp_api.h` from predefined compiler macros, not injected by premake.
 
 ### Conventions
 
@@ -104,6 +104,9 @@ Snippets and solutions should follow these:
 - `vamp_` prefix for files, `VAMP_` prefix for macros. Struct fields added by macros end in an underscore (`vamp_struct_type_`).
 - Public headers are included as `<vampengine/...>` or `"vampengine/..."`, relative to `projects/vampengine/include/`.
 - Engine symbols are hidden by default. Anything public needs `VAMP_API`.
+- Attribute macros go on their own line above the declaration, guard first: `VAMP_VARIADIC_GUARD(4, 5) VAMP_API` and then `void f(...);` on the next line. Other layouts break Neovim's Tree-sitter parsing (and colors) for the rest of the file.
+- Public config structs start with `VAMP_STRUCT_VERSION_FIELDS`, have a `static inline` `...Init` function in the header that only sets defaults (with a `VampStructTypeE` value and `..._VERSION`), and are checked in the engine with `VAMP_STRUCT_GUARD(ptr, type, VERSION, VERSION_MIN)`. Fields are only appended; a breaking change raises `VERSION` and sets `VERSION_MIN` to it. Version numbers are never reused.
+- Public functions return either `void` or an `int32_t` status (`VampStatusE`), never data. Results are written through output parameters (`p_...` pointers, or a caller-provided buffer plus its size). Each status is documented with one `@retval` per possible code, and callers compare against the names, never against 0.
 - `vamp_api.h` also provides `VAMP_C_BEGIN`/`VAMP_C_END` (C++ linkage), `VAMP_VARIADIC_GUARD` (printf-style format checking) and `VAMP_RETURN_GUARD` (warn on an ignored result).
 - Code should be valid on GCC, Clang and MSVC. Keep compiler extensions behind macros, as `vamp_api.h` does.
 - Commit messages follow `type: summary` (e.g. `build: set up premake workspace...`) with a bullet-point body.
