@@ -35,21 +35,26 @@ workspace "VampEngineWorkspace"
   -- =======|Specific Platforms ALL Configurations|======== --
 
   -- ======|All platforms but specific configuration|======= --
-  filter "configurations:Memory or Debug"
+  filter "configurations:Memory"
+    defines { "VAMP_CONFIG_MEMORY", "VAMP_CONFIG_DEBUG" }
+    sanitize { "Address" }
+    symbols "On"
+    optimize "Off"
+
+  filter "configurations:Debug"
+    defines { "VAMP_CONFIG_DEBUG" }
     symbols "On"
     optimize "Off"
 
   filter "configurations:Profiling"
+    defines { "VAMP_CONFIG_PROFILING" }
     symbols "On"
     optimize "On"
 
   filter "configurations:Release"
-    defines { "NDEBUG" }
+    defines { "NDEBUG", "VAMP_CONFIG_RELEASE" }
     symbols "Off"
     optimize "On"
-
-  filter "configurations:Memory"
-    sanitize { "Address" }
 
   filter {} -- Clear all filters.
   -- ======|All platforms but specific configuration|======= --
