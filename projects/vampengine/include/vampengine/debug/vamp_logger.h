@@ -45,7 +45,8 @@ typedef uint64_t VampLoggerTagType;
 #define VAMP_LOGGER_TAG_EVENTS   ((VampLoggerTagType)1 << 2)
 #define VAMP_LOGGER_TAG_RENDERER ((VampLoggerTagType)1 << 3)
 #define VAMP_LOGGER_TAG_ALL      (~(VampLoggerTagType)0)
-#define VAMP_LOGGER_TAG_MAX 64 //DO NOT FORGET 64 IS MAX
+
+#define VAMP_LOGGER_MAX_TAGS 64 //DO NOT FORGET 64 IS MAX
 
 #define VAMP_LOGGER_CFG_VERSION 1
 #define VAMP_LOGGER_CFG_VERSION_MIN 1
@@ -239,84 +240,202 @@ void vampLoggerAssertLog(
 /**
  * @brief Macro helper for the logging macros.
  *
+ * WARNING:: Do not call this directly.
+ *
  * @param[in] level The level filter to be logged.
+ * @param[in] tags The bitwised mask for tag filtering.
+ * @param[in] cond If true, the log happens, otherwise nothing.
  * @param[in] ... printf() formatting string.
  */
-#define VAMP_LOGGER_LOG_HELPER(level, tags, ...)\
-  vampLoggerLog(__FILE__, __func__, __LINE__, level, tags, __VA_ARGS__)
+#define VAMP_LOGGER_LOG_HELPER(level, tags, cond, ...)\
+  do\
+  {\
+    if ( (cond) )\
+      vampLoggerLog(__FILE__, __func__, __LINE__, level, tags, __VA_ARGS__);\
+  } while(0)
 
 
 
 
+
+
+/**
+ * @brief The logging macros, one per level.
+ *
+ *   VAMP_LOGGER_TRACE(tags, format, ...)
+ *   VAMP_LOGGER_DEBUG(tags, format, ...)
+ *   VAMP_LOGGER_INFO(tags, format, ...)
+ *   VAMP_LOGGER_WARN(tags, format, ...)
+ *   VAMP_LOGGER_ERROR(tags, format, ...)
+ *   VAMP_LOGGER_FATAL(tags, format, ...)
+ *
+ * Each has a _COND variant, which logs only when its
+ * condition is true:
+ *
+ *   VAMP_LOGGER_WARN_COND(tags, cond, format, ...)
+ *
+ * tags is a mask of VAMP_LOGGER_TAG_* values, or 0 for
+ * none. format is a printf-like format, checked by the
+ * compiler, followed by its arguments.
+ *
+ * Levels compiled in, per build configuration:
+ *   Memory, Debug: TRACE and up
+ *   Profiling:     INFO and up
+ *   Release:       ERROR and up
+ * A level that isn't compiled in costs nothing, but
+ * its arguments are still type-checked.
+ *
+ * Logs that are compiled in are then filtered at run
+ * time by the level and tags set in the logger.
+ *
+ * Example:
+ *
+ *   VAMP_LOGGER_ERROR(
+ *     VAMP_LOGGER_TAG_MEMORY,
+ *     "allocation of %zu bytes failed", size
+ *   );
+ *
+ *   VAMP_LOGGER_WARN_COND(
+ *     VAMP_LOGGER_TAG_RENDERER,
+ *     fps < 30,
+ *     "low frame rate: %d", fps
+ *   );
+ *
+ * WARNING:: no side effects in any argument, whether
+ * the condition, the tags or the message arguments.
+ * They are not evaluated when the level isn't
+ * compiled in, or when a _COND condition is false.
+ * So this calls next() in Debug, but not in Release:
+ *
+ *   VAMP_LOGGER_TRACE(tags, "next: %d", next());
+ *
+ * Do the work first, then log the result.
+ */
 #if VAMP_LOGGER_COMPILED_LEVEL <= 0
   #define VAMP_LOGGER_TRACE(tags, ...)\
-    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_TRACE, tags, __VA_ARGS__)
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_TRACE, tags, 1, __VA_ARGS__)
+
+  #define VAMP_LOGGER_TRACE_COND(tags, cond, ...)\
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_TRACE, tags, (cond), __VA_ARGS__)
 
 #else
   #define VAMP_LOGGER_TRACE(tags, ...)\
     do\
     {\
-      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_TRACE, tags,  __VA_ARGS__);\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_TRACE, tags, 1, __VA_ARGS__);\
+    } while (0)
+
+  #define VAMP_LOGGER_TRACE_COND(tags, cond, ...)\
+    do\
+    {\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_TRACE, tags, (cond), __VA_ARGS__);\
     } while (0)
 #endif
 
 #if VAMP_LOGGER_COMPILED_LEVEL <= 1
   #define VAMP_LOGGER_DEBUG(tags, ...)\
-    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_DEBUG, tags, __VA_ARGS__)
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_DEBUG, tags, 1, __VA_ARGS__)
+
+  #define VAMP_LOGGER_DEBUG_COND(tags, cond, ...)\
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_DEBUG, tags, (cond), __VA_ARGS__)
+
 
 #else
   #define VAMP_LOGGER_DEBUG(tags, ...)\
     do\
     {\
-      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_DEBUG, tags, __VA_ARGS__);\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_DEBUG, tags, 1, __VA_ARGS__);\
+    } while (0)
+
+  #define VAMP_LOGGER_DEBUG_COND(tags, cond, ...)\
+    do\
+    {\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_DEBUG, tags, (cond), __VA_ARGS__);\
     } while (0)
 #endif
 
 #if VAMP_LOGGER_COMPILED_LEVEL <= 2
   #define VAMP_LOGGER_INFO(tags, ...)\
-    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_INFO, tags, __VA_ARGS__)
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_INFO, tags, 1, __VA_ARGS__)
+
+  #define VAMP_LOGGER_INFO_COND(tags, cond, ...)\
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_INFO, tags, (cond), __VA_ARGS__)
 
 #else
   #define VAMP_LOGGER_INFO(tags, ...)\
     do\
     {\
-      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_INFO, tags, __VA_ARGS__);\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_INFO, tags, 1, __VA_ARGS__);\
+    } while (0)
+
+  #define VAMP_LOGGER_INFO_COND(tags, cond, ...)\
+    do\
+    {\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_INFO, tags, (cond), __VA_ARGS__);\
     } while (0)
 #endif
 
 #if VAMP_LOGGER_COMPILED_LEVEL <= 3
   #define VAMP_LOGGER_WARN(tags, ...)\
-    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_WARN, tags, __VA_ARGS__)
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_WARN, tags, 1, __VA_ARGS__)
+
+  #define VAMP_LOGGER_WARN_COND(tags, cond, ...)\
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_WARN, tags, (cond), __VA_ARGS__)
 
 #else
   #define VAMP_LOGGER_WARN(tags, ...)\
     do\
     {\
-      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_WARN, tags, __VA_ARGS__);\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_WARN, tags, 1, __VA_ARGS__);\
+    } while (0)
+
+  #define VAMP_LOGGER_WARN_COND(tags, cond, ...)\
+    do\
+    {\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_WARN, tags, (cond), __VA_ARGS__);\
     } while (0)
 #endif
 
 #if VAMP_LOGGER_COMPILED_LEVEL <= 4
   #define VAMP_LOGGER_ERROR(tags, ...)\
-    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_ERROR, tags, __VA_ARGS__)
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_ERROR, tags, 1, __VA_ARGS__)
+
+  #define VAMP_LOGGER_ERROR_COND(tags, cond, ...)\
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_ERROR, tags, (cond), __VA_ARGS__)
 
 #else
   #define VAMP_LOGGER_ERROR(tags, ...)\
     do\
     {\
-      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_ERROR, tags, __VA_ARGS__);\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_ERROR, tags, 1, __VA_ARGS__);\
+    } while (0)
+
+  #define VAMP_LOGGER_ERROR_COND(tags, cond, ...)\
+    do\
+    {\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_ERROR, tags, (cond), __VA_ARGS__);\
     } while (0)
 #endif
 
 #if VAMP_LOGGER_COMPILED_LEVEL <= 5
   #define VAMP_LOGGER_FATAL(tags, ...)\
-    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_FATAL, tags, __VA_ARGS__)
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_FATAL, tags, 1, __VA_ARGS__)
+
+  #define VAMP_LOGGER_FATAL_COND(tags, cond, ...)\
+    VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_FATAL, tags, (cond), __VA_ARGS__)
 
 #else
   #define VAMP_LOGGER_FATAL(tags, ...)\
     do\
     {\
-      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_FATAL, tags, __VA_ARGS__);\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_FATAL, tags, 1, __VA_ARGS__);\
     } while (0)
+
+  #define VAMP_LOGGER_FATAL_COND(tags, cond, ...)\
+    do\
+    {\
+      if (0) VAMP_LOGGER_LOG_HELPER(VAMP_LOGGER_LEVEL_FATAL, tags, (cond), __VA_ARGS__);\
+    } while (0)
+
 #endif
 

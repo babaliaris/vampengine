@@ -34,7 +34,7 @@ static const char *color(const char *p_code);
 // Tag names, indexed by bit position. Bits without a name stay NULL.
 // NOTE: REMEMBER TO UPDATE THIS ALONG WITH THE DEFINITIONS IN THE HEADER FILE
 // THEY MUST BE IN THE SAME ORDER.
-static const char *g_tag_names[VAMP_LOGGER_TAG_MAX] =
+static const char *g_tag_names[VAMP_LOGGER_MAX_TAGS] =
 {
   [0] = "GENERAL", [1] = "MEMORY", [2] = "EVENTS", [3] = "RENDERER"
 };
@@ -184,7 +184,7 @@ void vampLoggerLog(
   struct tm now = {0};
   if ( !g_vamp_logger_instance.m_testing ) currentTime(&now);
 
-  char tags[VAMP_LOGGER_TAG_MAX];
+  char tags[VAMP_LOGGER_MAX_TAGS];
   getTagsStr(p_tags, tags, sizeof(tags));
 
   VampLoggerLine line;
@@ -298,7 +298,7 @@ static void getTagsStr(VampLoggerTagType p_tags, char * const p_buffer, size_t p
   int count = 0;
   const char *first = NULL;
 
-  for (int bit = 0; bit < VAMP_LOGGER_TAG_MAX; bit++)
+  for (int bit = 0; bit < VAMP_LOGGER_MAX_TAGS; bit++)
   {
     if ( !(p_tags & ((VampLoggerTagType)1 << bit)) ) continue;
 
