@@ -22,7 +22,7 @@ typedef struct VampLoggerLine
 static const char * levelEnumToStr(VampLoggerLevel p_level);
 static const char * levelEnumToColor(VampLoggerLevel p_level);
 static void currentTime(struct tm *p_time);
-static void getTagsStr(VampTagType p_tags, char * const p_buffer, size_t p_size);
+static void getTagsStr(VampLoggerTagType p_tags, char * const p_buffer, size_t p_size);
 
 VAMP_VARIADIC_GUARD(2, 3)
 static void lineAppend(VampLoggerLine *p_line, const char *p_format, ...);
@@ -124,7 +124,7 @@ int32_t vampLoggerGetLevel(VampLoggerLevel *p_level)
   return VAMP_STATUS_SUCCESS;
 }
 
-int32_t vampLoggerSetEnabledTags(VampTagType p_tags)
+int32_t vampLoggerSetEnabledTags(VampLoggerTagType p_tags)
 {
   if ( !g_vamp_logger_init_flag ) return VAMP_STATUS_NOT_INITIALIZED;
 
@@ -133,7 +133,7 @@ int32_t vampLoggerSetEnabledTags(VampTagType p_tags)
   return VAMP_STATUS_SUCCESS;
 }
 
-int32_t vampLoggerGetEnabledTags(VampTagType *p_tags)
+int32_t vampLoggerGetEnabledTags(VampLoggerTagType *p_tags)
 {
   if ( !g_vamp_logger_init_flag ) return VAMP_STATUS_NOT_INITIALIZED;
   if ( !p_tags ) return VAMP_STATUS_POINTER_INVALID;
@@ -169,7 +169,7 @@ void vampLoggerLog(
   const char *p_func,
   int p_line,
   VampLoggerLevel p_level,
-  VampTagType p_tags,
+  VampLoggerTagType p_tags,
   const char *p_format,
   ...
 )
@@ -293,14 +293,14 @@ static void currentTime(struct tm * const p_time)
 
 // Writes " [FIRST]" or " [FIRST+N]" to p_buffer, or "" for no tags.
 // FIRST is the lowest set bit, N is how many other bits are set.
-static void getTagsStr(VampTagType p_tags, char * const p_buffer, size_t p_size)
+static void getTagsStr(VampLoggerTagType p_tags, char * const p_buffer, size_t p_size)
 {
   int count = 0;
   const char *first = NULL;
 
   for (int bit = 0; bit < VAMP_LOGGER_TAG_MAX; bit++)
   {
-    if ( !(p_tags & ((VampTagType)1 << bit)) ) continue;
+    if ( !(p_tags & ((VampLoggerTagType)1 << bit)) ) continue;
 
     count++;
     if ( !first ) first = g_tag_names[bit];

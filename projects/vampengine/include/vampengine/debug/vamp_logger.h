@@ -39,12 +39,12 @@ typedef enum VampLoggerLevel
 } VampLoggerLevel;
 
 // Logging tags.
-typedef uint64_t VampTagType;
-#define VAMP_LOGGER_TAG_GENERAL  ((VampTagType)1 << 0)
-#define VAMP_LOGGER_TAG_MEMORY   ((VampTagType)1 << 1)
-#define VAMP_LOGGER_TAG_EVENTS   ((VampTagType)1 << 2)
-#define VAMP_LOGGER_TAG_RENDERER ((VampTagType)1 << 3)
-#define VAMP_LOGGER_TAG_ALL      (~(VampTagType)0)
+typedef uint64_t VampLoggerTagType;
+#define VAMP_LOGGER_TAG_GENERAL  ((VampLoggerTagType)1 << 0)
+#define VAMP_LOGGER_TAG_MEMORY   ((VampLoggerTagType)1 << 1)
+#define VAMP_LOGGER_TAG_EVENTS   ((VampLoggerTagType)1 << 2)
+#define VAMP_LOGGER_TAG_RENDERER ((VampLoggerTagType)1 << 3)
+#define VAMP_LOGGER_TAG_ALL      (~(VampLoggerTagType)0)
 #define VAMP_LOGGER_TAG_MAX 64 //DO NOT FORGET 64 IS MAX
 
 #define VAMP_LOGGER_CFG_VERSION 1
@@ -56,7 +56,7 @@ typedef struct VampLoggerCfg
 {
   VAMP_STRUCT_VERSION_FIELDS;
   VampLoggerLevel m_level;
-  VampTagType m_enabled_tags;
+  VampLoggerTagType m_enabled_tags;
 } VampLoggerCfg;
 
 
@@ -137,7 +137,7 @@ VAMP_API int32_t vampLoggerGetLevel(VampLoggerLevel *p_level);
  * @retval VAMP_STATUS_SUCCESS The tags were set.
  * @retval VAMP_STATUS_NOT_INITIALIZED The logger is not initialized.
  */
-VAMP_API int32_t vampLoggerSetEnabledTags(VampTagType p_tags);
+VAMP_API int32_t vampLoggerSetEnabledTags(VampLoggerTagType p_tags);
 
 /**
  * @brief Get the enabled tags mask of the logger.
@@ -148,7 +148,7 @@ VAMP_API int32_t vampLoggerSetEnabledTags(VampTagType p_tags);
  * @retval VAMP_STATUS_POINTER_INVALID p_tags is NULL. Nothing was written.
  * @retval VAMP_STATUS_NOT_INITIALIZED The logger is not initialized.
  */
-VAMP_API int32_t vampLoggerGetEnabledTags(VampTagType *p_tags);
+VAMP_API int32_t vampLoggerGetEnabledTags(VampLoggerTagType *p_tags);
 
 /**
  * @brief Turns testing mode on or off.
@@ -207,7 +207,7 @@ void vampLoggerLog(
   const char *p_func,
   int p_line,
   VampLoggerLevel p_level,
-  VampTagType p_tags,
+  VampLoggerTagType p_tags,
   const char *p_format,
   ...
 );

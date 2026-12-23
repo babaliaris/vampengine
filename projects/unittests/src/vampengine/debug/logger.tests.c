@@ -25,7 +25,7 @@ VAMPTEST_TEST(vamp_logger, not_init, NULL, NULL)
     vampLoggerSetEnabledTags(VAMP_LOGGER_TAG_GENERAL) == VAMP_STATUS_NOT_INITIALIZED
   );
 
-  VampTagType tags;
+  VampLoggerTagType tags;
   VAMPTEST_ASSERT(
     vampLoggerGetEnabledTags(&tags) == VAMP_STATUS_NOT_INITIALIZED
   );
@@ -82,7 +82,7 @@ VAMPTEST_TEST(vamp_logger, set_get, NULL, NULL)
     vampLoggerSetEnabledTags(VAMP_LOGGER_TAG_GENERAL) == VAMP_STATUS_SUCCESS
   );
 
-  VampTagType tags;
+  VampLoggerTagType tags;
   VAMPTEST_ASSERT(
     vampLoggerGetEnabledTags(&tags) == VAMP_STATUS_SUCCESS
   );
@@ -119,7 +119,7 @@ VAMPTEST_HELPER_FUNC(expectLastLine, const char *p_expected)
  */
 VAMPTEST_HELPER_FUNC(
   formattingHelper,
-  VampTagType p_tags,
+  VampLoggerTagType p_tags,
   const char *p_tags_str,
   const char *p_msg
 )
@@ -189,7 +189,7 @@ VAMPTEST_TEST(vamp_logger, formatting, NULL, NULL)
   // A bit without a name, such as one a client would use.
   VAMPTEST_HELPER_CALL(
     formattingHelper,
-    (VampTagType)1 << 40,
+    (VampLoggerTagType)1 << 40,
     " [TAG]",
     "msg"
   );

@@ -28,7 +28,7 @@
 typedef struct VampLogger
 {
   VampLoggerLevel m_level;
-  VampTagType m_enabled_tags;
+  VampLoggerTagType m_enabled_tags;
   char m_testing;
 } VampLogger;
 
