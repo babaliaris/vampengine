@@ -81,6 +81,8 @@ inline static int32_t vampLoggerCfgInit(VampLoggerCfg * const p_cfg)
   return VAMP_STATUS_SUCCESS;
 }
 
+VAMP_C_BEGIN
+
 /**
  * @brief Logger initialization function.
  *
@@ -235,6 +237,8 @@ void vampLoggerAssertLog(
   const char *p_format,
   ...
 );
+
+VAMP_C_END
 
 
 /**
