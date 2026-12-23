@@ -22,7 +22,7 @@ Writing code, building, running, installing, and all git operations belong to th
 
 - Every other file in the repository is read-only for Claude, including build scripts, configs and generated files. This covers small fixes too: point out the ones worth raising (see "How to teach") and let the author fix them.
 - This applies to every way of changing a file: edit tools, shell redirection, `sed -i`, formatters, code generators, and subagents.
-- Do not write `README.md` until the architecture is settled and the author asks for it.
+- `README.md` is the public documentation of the repository. Keep it in step with the code: when the build, the dependencies, the repository layout or the public API change, update it together with the project overview below. Leave out anything that isn't built yet.
 
 ### 3. Claude may experiment outside the repository
 
@@ -114,4 +114,4 @@ Snippets and solutions should follow these:
 
 ## Keeping this file current
 
-Update the project overview when the architecture, build system or conventions change. Change the Roles and Rules sections only when the author asks.
+Update the project overview, and `README.md` where it describes the same things, when the architecture, build system or conventions change. Change the Roles and Rules sections only when the author asks.
