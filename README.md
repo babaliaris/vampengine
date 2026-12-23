@@ -182,7 +182,7 @@ Each project has its own premake script, such as
 | Module | Files | Contents |
 | --- | --- | --- |
 | `core` | `vamp_api.h`, `vamp_literals.h` | Platform and compiler detection, the export macro, compile-time guards, the struct type and version guard, the status codes |
-| `debug` | `vamp_logger.h` | A logger with six levels, up to 64 combinable tags, colored output and a testing mode that captures lines for exact comparison |
+| `debug` | `vamp_logger.h`, `vamp_assert.h` | A logger with six levels, up to 64 combinable tags, colored output and a testing mode that captures lines for exact comparison. `VAMP_ASSERT`, which logs the failed condition with an optional message and aborts in Memory and Debug builds, and compiles to nothing in Profiling and Release |
 
 Public headers are included relative to
 `projects/vampengine/include/`:
