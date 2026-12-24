@@ -2,6 +2,7 @@
   #define _POSIX_C_SOURCE 200112L
 #endif
 
+#include <vampengine/core/vamp_guards_p.h>
 #include <vampengine/debug/vamp_logger_p.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -19,8 +20,8 @@ typedef struct VampLoggerLine
   char m_truncated;
 } VampLoggerLine;
 
-static const char * levelEnumToStr(VampLoggerLevel p_level);
-static const char * levelEnumToColor(VampLoggerLevel p_level);
+static const char * levelEnumToStr(int32_t p_level);
+static const char * levelEnumToColor(int32_t p_level);
 static void currentTime(struct tm *p_time);
 static void getTagsStr(VampLoggerTagType p_tags, char * const p_buffer, size_t p_size);
 
@@ -72,12 +73,20 @@ int32_t vampLoggerInit(VampLoggerCfg *p_cfg)
   }
 
   // Check the p_cfg structure.
-  VAMP_STRUCT_GUARD(
+  VAMP_GUARD_STRUCT(
     p_cfg,
     VAMP_STRUCT_TYPE_LOGGER_CFG,
     VAMP_LOGGER_CFG_VERSION,
     VAMP_LOGGER_CFG_VERSION_MIN
   );
+
+  // Check the range of the level enum.
+  VAMP_GUARD_ENUM(
+    p_cfg->m_level,
+    VAMP_RANGE_LOGGER_LEVEL_MIN,
+    VAMP_RANGE_LOGGER_LEVEL_MAX
+  );
+
 
   //Initialize the global logger instance.
   g_vamp_logger_instance.m_level = p_cfg->m_level;
@@ -105,16 +114,23 @@ void vampLoggerShutdown(void)
 }
 
 
-int32_t vampLoggerSetLevel(VampLoggerLevel p_level)
+int32_t vampLoggerSetLevel(int32_t p_level)
 {
   if ( !g_vamp_logger_init_flag ) return VAMP_STATUS_NOT_INITIALIZED;
+
+  // Check the range of the level enum.
+  VAMP_GUARD_ENUM(
+    p_level,
+    VAMP_RANGE_LOGGER_LEVEL_MIN,
+    VAMP_RANGE_LOGGER_LEVEL_MAX
+  );
 
   g_vamp_logger_instance.m_level = p_level;
 
   return VAMP_STATUS_SUCCESS;
 }
 
-int32_t vampLoggerGetLevel(VampLoggerLevel *p_level)
+int32_t vampLoggerGetLevel(int32_t *p_level)
 {
   if ( !g_vamp_logger_init_flag ) return VAMP_STATUS_NOT_INITIALIZED;
   if ( !p_level ) return VAMP_STATUS_POINTER_INVALID;
@@ -168,7 +184,7 @@ void vampLoggerLog(
   const char *p_file,
   const char *p_func,
   int p_line,
-  VampLoggerLevel p_level,
+  int32_t p_level,
   VampLoggerTagType p_tags,
   const char *p_format,
   ...
@@ -244,7 +260,7 @@ void vampLoggerAssertLog(
 }
 
 
-static const char * levelEnumToStr(VampLoggerLevel p_level)
+static const char * levelEnumToStr(int32_t p_level)
 {
   switch (p_level)
   {
@@ -261,7 +277,7 @@ static const char * levelEnumToStr(VampLoggerLevel p_level)
 }
 
 
-static const char * levelEnumToColor(VampLoggerLevel p_level)
+static const char * levelEnumToColor(int32_t p_level)
 {
   switch (p_level)
   {

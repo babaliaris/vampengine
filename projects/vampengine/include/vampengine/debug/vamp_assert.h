@@ -54,6 +54,7 @@
       }\
     } while(0)
 
+
 #else
   #define VAMP_ASSERT(cond, ...)\
     do\
@@ -71,5 +72,6 @@
         abort();\
       }\
     } while(0)
+
 #endif
 

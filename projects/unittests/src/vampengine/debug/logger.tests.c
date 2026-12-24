@@ -16,7 +16,7 @@ VAMPTEST_TEST(vamp_logger, not_init, NULL, NULL)
     vampLoggerSetLevel(VAMP_LOGGER_LEVEL_TRACE) == VAMP_STATUS_NOT_INITIALIZED
   );
 
-  VampLoggerLevel level;
+  int32_t level;
   VAMPTEST_ASSERT(
     vampLoggerGetLevel(&level) == VAMP_STATUS_NOT_INITIALIZED
   );
@@ -72,7 +72,7 @@ VAMPTEST_TEST(vamp_logger, set_get, NULL, NULL)
     vampLoggerSetLevel(VAMP_LOGGER_LEVEL_FATAL) == VAMP_STATUS_SUCCESS
   );
 
-  VampLoggerLevel level;
+  int32_t level;
   VAMPTEST_ASSERT(
     (vampLoggerGetLevel(&level) == VAMP_STATUS_SUCCESS)
   );
@@ -215,7 +215,7 @@ VAMPTEST_TEST(vamp_logger, level_names, NULL, NULL)
 
   const struct
   {
-    VampLoggerLevel m_level;
+    int32_t m_level;
     const char *m_expected;
   } cases[] =
   {
@@ -395,5 +395,79 @@ VAMPTEST_TEST(vamp_logger, assert_log, NULL, NULL)
     "p was %d", 0
   );
   VAMPTEST_HELPER_CALL(expectLastLine, "[ASSERT] [f.c:fn:1] p != NULL p was 0");
+}
+
+/*
+ * Out-of-range levels must be rejected with
+ * VAMP_STATUS_ENUM_INVALID and change nothing, both in
+ * the config passed to Init and in SetLevel. The
+ * boundaries themselves must be accepted.
+ */
+VAMPTEST_TEST(vamp_logger, bad_enums, NULL, NULL)
+{
+  vampLoggerShutdown();
+
+  const int32_t bad_levels[] =
+  {
+    VAMP_LOGGER_LEVEL_TRACE - 1,
+    VAMP_LOGGER_LEVEL_OFF + 1,
+    0,
+    -1
+  };
+  const size_t count =
+    sizeof(bad_levels) / sizeof(bad_levels[0]);
+
+  VampLoggerCfg cfg;
+  vampLoggerCfgInit(&cfg);
+
+  // Init rejects a bad level and stays uninitialized.
+  for (size_t i = 0; i < count; i++)
+  {
+    cfg.m_level = bad_levels[i];
+    VAMPTEST_ASSERT(
+      vampLoggerInit(&cfg) == VAMP_STATUS_ENUM_INVALID
+    );
+    VAMPTEST_ASSERT(
+      vampLoggerSetLevel(VAMP_LOGGER_LEVEL_INFO)
+        == VAMP_STATUS_NOT_INITIALIZED
+    );
+  }
+
+  // Init takes the level from the caller's config.
+  cfg.m_level = VAMP_LOGGER_LEVEL_WARN;
+  VAMPTEST_ASSERT(
+    vampLoggerInit(&cfg) == VAMP_STATUS_SUCCESS
+  );
+
+  int32_t level;
+  VAMPTEST_ASSERT(
+    vampLoggerGetLevel(&level) == VAMP_STATUS_SUCCESS
+  );
+  VAMPTEST_ASSERT(level == VAMP_LOGGER_LEVEL_WARN);
+
+  // SetLevel rejects a bad level and keeps the old one.
+  for (size_t i = 0; i < count; i++)
+  {
+    VAMPTEST_ASSERT(
+      vampLoggerSetLevel(bad_levels[i])
+        == VAMP_STATUS_ENUM_INVALID
+    );
+    VAMPTEST_ASSERT(
+      vampLoggerGetLevel(&level) == VAMP_STATUS_SUCCESS
+    );
+    VAMPTEST_ASSERT(level == VAMP_LOGGER_LEVEL_WARN);
+  }
+
+  // The first and last level are valid.
+  VAMPTEST_ASSERT(
+    vampLoggerSetLevel(VAMP_LOGGER_LEVEL_TRACE)
+      == VAMP_STATUS_SUCCESS
+  );
+  VAMPTEST_ASSERT(
+    vampLoggerSetLevel(VAMP_LOGGER_LEVEL_OFF)
+      == VAMP_STATUS_SUCCESS
+  );
+
+  vampLoggerShutdown();
 }
 

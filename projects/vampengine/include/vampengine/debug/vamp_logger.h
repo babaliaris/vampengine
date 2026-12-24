@@ -27,16 +27,6 @@
 
 #endif
 
-/**
- * @brief Logging levels.
- */
-typedef enum VampLoggerLevel
-{
-  VAMP_LOGGER_LEVEL_TRACE, VAMP_LOGGER_LEVEL_DEBUG,
-  VAMP_LOGGER_LEVEL_INFO, VAMP_LOGGER_LEVEL_WARN,
-  VAMP_LOGGER_LEVEL_ERROR, VAMP_LOGGER_LEVEL_FATAL,
-  VAMP_LOGGER_LEVEL_OFF
-} VampLoggerLevel;
 
 // Logging tags.
 typedef uint64_t VampLoggerTagType;
@@ -56,7 +46,7 @@ typedef uint64_t VampLoggerTagType;
 typedef struct VampLoggerCfg
 {
   VAMP_STRUCT_VERSION_FIELDS;
-  VampLoggerLevel m_level;
+  int32_t           m_level;
   VampLoggerTagType m_enabled_tags;
 } VampLoggerCfg;
 
@@ -118,7 +108,7 @@ VAMP_API void vampLoggerShutdown(void);
  * @retval VAMP_STATUS_SUCCESS The level was set.
  * @retval VAMP_STATUS_NOT_INITIALIZED The logger is not initialized.
  */
-VAMP_API int32_t vampLoggerSetLevel(VampLoggerLevel p_level);
+VAMP_API int32_t vampLoggerSetLevel(int32_t p_level);
 
 /**
  * @brief Get the level of the logger.
@@ -129,7 +119,7 @@ VAMP_API int32_t vampLoggerSetLevel(VampLoggerLevel p_level);
  * @retval VAMP_STATUS_POINTER_INVALID p_level is NULL. Nothing was written.
  * @retval VAMP_STATUS_NOT_INITIALIZED The logger is not initialized.
  */
-VAMP_API int32_t vampLoggerGetLevel(VampLoggerLevel *p_level);
+VAMP_API int32_t vampLoggerGetLevel(int32_t *p_level);
 
 /**
  * @brief Set the enabled tags of the logger.
@@ -209,7 +199,7 @@ void vampLoggerLog(
   const char *p_file,
   const char *p_func,
   int p_line,
-  VampLoggerLevel p_level,
+  int32_t p_level,
   VampLoggerTagType p_tags,
   const char *p_format,
   ...
