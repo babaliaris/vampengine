@@ -112,9 +112,9 @@
  * Example:
  * @code
  * VAMP_GUARD_ENUM(
- *   p_access,
- *   VAMP_MEM_ACCESS_PRIVATE,
- *   VAMP_MEM_ACCESS_SHARED
+ *   p_log_level,
+ *   VAMP_RANGE_LOGGER_LEVEL_MIN,
+ *   VAMP_RANGE_LOGGER_LEVEL_MAX
  * );
  * @endcode
  */
