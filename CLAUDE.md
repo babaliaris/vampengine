@@ -55,7 +55,7 @@ Answer anything about C, the standard library, POSIX, Win32, compilers, linkers,
 
 ## Project overview
 
-VampEngine is an engine written in C11, built as a shared library, targeting Linux x64 and Windows x64. It is at a very early stage: the build system and the API macros exist, but the engine code does not yet. **The architecture is not decided**, so do not assume one; ask or read the current code.
+VampEngine is an engine written in C11, built as a shared library, targeting Linux x64 and Windows x64. It is at a very early stage: the build system, the API macros, the logger, the assert macro and a basic OS memory module (Linux only) exist; the rest of the engine does not yet. **The architecture is not decided**, so do not assume one; ask or read the current code.
 
 | Project | Kind | Purpose |
 | --- | --- | --- |
@@ -106,8 +106,10 @@ Snippets and solutions should follow these:
 - Public headers are included as `<vampengine/...>` or `"vampengine/..."`, relative to `projects/vampengine/include/`.
 - Engine symbols are hidden by default. Anything public needs `VAMP_API`.
 - Attribute macros go on their own line above the declaration, guard first: `VAMP_VARIADIC_GUARD(4, 5) VAMP_API` and then `void f(...);` on the next line. Other layouts break Neovim's Tree-sitter parsing (and colors) for the rest of the file.
-- Public config structs start with `VAMP_STRUCT_VERSION_FIELDS`, have a `static inline` `...Init` function in the header that only sets defaults (with a `VampStructTypeE` value and `..._VERSION`), and are checked in the engine with `VAMP_STRUCT_GUARD(ptr, type, VERSION, VERSION_MIN)`. Fields are only appended; a breaking change raises `VERSION` and sets `VERSION_MIN` to it. Version numbers are never reused.
-- Public functions return either `void` or an `int32_t` status (`VampStatusE`), never data. Results are written through output parameters (`p_...` pointers, or a caller-provided buffer plus its size). Each status is documented with one `@retval` per possible code, and callers compare against the names, never against 0.
+- Public config structs start with `VAMP_STRUCT_VERSION_FIELDS`, have a `static inline` `...Init` function in the header that only sets defaults (with a `VAMP_STRUCT_TYPE_*` value and `..._VERSION`), and are checked in the engine with `VAMP_GUARD_STRUCT(ptr, type, VERSION, VERSION_MIN)`. Fields are only appended; a breaking change raises `VERSION` and sets `VERSION_MIN` to it. Version numbers are never reused.
+- Public functions return either `void` or an `int32_t` status (a `VAMP_STATUS_*` define), never data. Results are written through output parameters (`p_...` pointers, or a caller-provided buffer plus its size). Each status is documented with one `@retval` per possible code, and callers compare against the names, never against 0.
+- Constants live in `vamp_literals.h` as `#define`s with unique `int32_t` values, one reserved range per category: statuses from negative infinity to 999 (0 is success, errors are negative) struct types from 1000 to 99,999, and enum-like constants from 100,000 in small blocks per group (logger levels: 100,000 to 100,009). The reserved block is in each section's banner comment; `VAMP_RANGE_*_MIN`/`_MAX` mark the first and last value defined so far (moved when appending) and are what `VAMP_GUARD_ENUM` checks against. Published values never change; new ones take the next free number. Negative values are parenthesized.
+- Public functions validate their inputs at the top with the guards in the private `core/vamp_guards_p.h` (`VAMP_GUARD_STRUCT`, `VAMP_GUARD_POINTER`, `VAMP_GUARD_ENUM`), which return a status from the calling function. Asserts are only for engine-internal invariants.
 - `vamp_api.h` also provides `VAMP_C_BEGIN`/`VAMP_C_END` (C++ linkage), `VAMP_VARIADIC_GUARD` (printf-style format checking) and `VAMP_RETURN_GUARD` (warn on an ignored result).
 - Code should be valid on GCC, Clang and MSVC. Keep compiler extensions behind macros, as `vamp_api.h` does.
 - Commit messages follow `type: summary` (e.g. `build: set up premake workspace...`) with a bullet-point body.

@@ -11,7 +11,8 @@ designed to be hard to misuse:
   uninitialized one or one from an incompatible header is
   rejected with a status code instead of being read as garbage.
 - **Every call reports how it went.** Public functions return
-  either nothing or a status code (`VampStatusE`), and results
+  either nothing or an `int32_t` status code (`VAMP_STATUS_*`:
+  0 for success, negative for errors), and results
   are written through output parameters. Each possible status
   is documented, and calling a function too early (for example
   before its module is initialized) is reported, not ignored.
@@ -181,7 +182,8 @@ Each project has its own premake script, such as
 
 | Module | Files | Contents |
 | --- | --- | --- |
-| `core` | `vamp_api.h`, `vamp_literals.h` | Platform and compiler detection, the export macro, compile-time guards, the struct type and version guard, the status codes |
+| `core` | `vamp_api.h`, `vamp_literals.h` | Platform and compiler detection, the export macro, compile-time guards, the struct type and version fields, the status codes and other constants, each in its own numeric range, C++ linkage for the public functions |
+| `core/memory` | `vamp_memory.h` | Maps and unmaps anonymous memory straight from the OS, with a chosen protection (none, execute, read, read-write) and private or shared access. Linux only for now |
 | `debug` | `vamp_logger.h`, `vamp_assert.h` | A logger with six levels, up to 64 combinable tags, colored output and a testing mode that captures lines for exact comparison. `VAMP_ASSERT`, which logs the failed condition with an optional message and aborts in Memory and Debug builds, and compiles to nothing in Profiling and Release |
 
 Public headers are included relative to
