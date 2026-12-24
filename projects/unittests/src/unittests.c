@@ -13,6 +13,5 @@ VAMPTEST_TEST(cpu, instructions, NULL, NULL)
 void vamptestUserEntryPoint(int argc, char **argv, VamptestUserOptions *p_options)
 {
   VAMPTEST_UNUSED(argc); VAMPTEST_UNUSED(argv); VAMPTEST_UNUSED(p_options);
-  printf("UserEntryPoint Works!\n");
 }
 
